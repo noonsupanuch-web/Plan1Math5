@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="สื่อการเรียนรู้คณิตศาสตร์เพิ่มเติม เรื่องความน่าจะเป็น (Probability)">
+    <title>ความน่าจะเป็น (Probability) - Math Quiz</title>
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt for Thai text -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- MathJax for LaTeX Rendering -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        html, body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f8fafc;
+            scroll-behavior: smooth;
+        }
+
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background-color: #ec4899; /* pink-500 */
+            color: white;
+            border-color: #ec4899;
+        }
+
+        .tab-btn:not(.active) {
+            background-color: transparent;
+            color: #64748b; /* slate-500 */
+            border-color: #cbd5e1; /* slate-300 */
+        }
+
+        .tab-btn:not(.active):hover {
+            color: #db2777; /* pink-600 */
+            border-color: #fbcfe8; /* pink-200 */
+            background-color: #fdf2f8; /* pink-50 */
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Hide number input spinners */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-br from-pink-600 via-rose-500 to-purple-600 text-white shadow-lg pt-10 pb-16 px-4 relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 pattern-dots"></div>
+        <div class="max-w-4xl mx-auto relative z-10 text-center">
+            <div class="inline-block bg-white/20 backdrop-blur-sm rounded-full px-4 py-1 mb-4 border border-white/30 text-sm md:text-base font-medium">
+                <i class="fa-solid fa-graduation-cap mr-2"></i>วิชาคณิตศาสตร์เพิ่มเติม ม.5
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold mb-3 drop-shadow-md">
+                <i class="fa-solid fa-dice text-yellow-300 mr-2"></i>ความน่าจะเป็น (Probability)
+            </h1>
+            <p class="text-lg md:text-xl font-light text-pink-100 mb-6 max-w-2xl mx-auto">
+                ศึกษาหลักการนับเบื้องต้น การเรียงสับเปลี่ยน การจัดหมู่ และความน่าจะเป็นของเหตุการณ์
+            </p>
+            <div class="flex items-center justify-center space-x-2 text-sm md:text-base bg-black/20 inline-flex px-5 py-2 rounded-xl backdrop-blur-md border border-white/10">
+                <i class="fa-solid fa-chalkboard-user text-pink-200"></i>
+                <span class="font-light">สอนโดย:</span>
+                <span class="font-semibold text-white tracking-wide">นางสาวศุภนุช มะณีศรี</span>
+            </div>
+        </div>
+        
+        <!-- Decorative shapes -->
+        <div class="absolute top-10 left-10 text-white/10 text-6xl rotate-12"><i class="fa-solid fa-dice-d20"></i></div>
+        <div class="absolute bottom-5 right-10 text-white/10 text-7xl -rotate-12"><i class="fa-solid fa-calculator"></i></div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-4xl mx-auto w-full px-4 sm:px-6 -mt-8 relative z-20 pb-12">
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100">
+            
+            <!-- Tabs Navigation -->
+            <div class="flex flex-row border-b border-slate-200 p-2 sm:p-4 gap-2 sm:gap-4 bg-slate-50/50">
+                <button onclick="switchTab('learn')" id="btn-learn" class="tab-btn active flex-1 py-3 px-4 rounded-xl font-medium text-sm sm:text-base border-2 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> <span class="hidden sm:inline">เรียนรู้เนื้อหา</span><span class="sm:hidden">เนื้อหา</span>
+                </button>
+                <button onclick="switchTab('quiz')" id="btn-quiz" class="tab-btn flex-1 py-3 px-4 rounded-xl font-medium text-sm sm:text-base border-2 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-gamepad"></i> <span class="hidden sm:inline">เริ่มทำแบบทดสอบ</span><span class="sm:hidden">ทดสอบ</span>
+                </button>
+            </div>
+
+            <!-- Tab 1: Learn Section -->
+            <div id="tab-learn" class="p-4 sm:p-8 animate-fade-in">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">ทบทวนความรู้ <i class="fa-solid fa-lightbulb text-yellow-500"></i></h2>
+                    <p class="text-slate-500">ทำความเข้าใจกฎเบื้องต้นและสูตรต่างๆ ผ่านตัวอย่างด้านล่าง</p>
+                </div>
+                
+                <div id="examples-container" class="space-y-6">
+                    <!-- Examples will be injected here by JS -->
+                </div>
+            </div>
+
+            <!-- Tab 2: Quiz Section -->
+            <div id="tab-quiz" class="p-4 sm:p-8 hidden animate-fade-in">
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-pink-600 mb-2"><i class="fa-solid fa-puzzle-piece"></i> แบบทดสอบสุ่มสถานการณ์</h2>
+                    <p class="text-slate-500 text-sm sm:text-base">ระบบจะสุ่มตัวเลขและรูปแบบโจทย์ให้คุณฝึกคำนวณ (หากคำตอบเป็นทศนิยม ให้ตอบทศนิยม 2 ตำแหน่ง)</p>
+                </div>
+
+                <div class="bg-gradient-to-br from-slate-50 to-pink-50 rounded-2xl p-5 sm:p-8 border border-pink-100 shadow-inner">
+                    <!-- Question Display -->
+                    <div class="mb-6 bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-pink-500"></div>
+                        <h3 class="text-sm font-semibold text-pink-500 uppercase tracking-wider mb-2">โจทย์ปัญหา</h3>
+                        <p id="questionText" class="text-lg sm:text-xl text-slate-800 leading-relaxed font-medium">
+                            <!-- Question injected here -->
+                            กำลังโหลดโจทย์...
+                        </p>
+                    </div>
+
+                    <!-- Input Area -->
+                    <div class="flex flex-col sm:flex-row gap-4 items-center justify-center mb-6">
+                        <div class="relative w-full sm:w-1/2">
+                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-pen text-slate-400"></i>
+                            </div>
+                            <input type="number" id="answerInput" step="any" placeholder="กรอกตัวเลขคำตอบ..." 
+                                class="w-full pl-11 pr-4 py-4 bg-white border-2 border-slate-200 rounded-xl focus:outline-none focus:border-pink-500 focus:ring-4 focus:ring-pink-100 transition-all text-center text-lg font-bold text-slate-800 shadow-sm"
+                                onkeypress="if(event.key === 'Enter') checkAnswer()">
+                        </div>
+                        <div id="unitLabel" class="text-slate-500 font-medium text-lg whitespace-nowrap">
+                            <!-- Unit injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                        <button onclick="checkAnswer()" class="bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 px-8 rounded-xl shadow-md hover:shadow-lg transform hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2 w-full sm:w-auto">
+                            <i class="fa-solid fa-check-circle"></i> ตรวจคำตอบ
+                        </button>
+                        <button onclick="generateQuiz()" class="bg-white border-2 border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-700 font-medium py-3 px-8 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 w-full sm:w-auto">
+                            <i class="fa-solid fa-rotate-right"></i> สุ่มโจทย์ใหม่
+                        </button>
+                    </div>
+
+                    <!-- Result Display -->
+                    <div id="resultDiv" class="mt-8 hidden">
+                        <!-- Result injected here -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-400 py-6 text-center text-sm mt-auto">
+        <p>© 2026 Interactive Math Learning System | ออกแบบสำหรับรายวิชาคณิตศาสตร์เพิ่มเติม ม.5</p>
+        <p class="mt-1">พัฒนาเพื่อส่งเสริมการเรียนรู้เชิงปฏิสัมพันธ์ (Interactive Learning)</p>
+    </footer>
+
+    <!-- JavaScript Data and Logic -->
+    <script>
+        // Helper function for Factorial
+        function fact(num) {
+            if (num === 0 || num === 1) return 1;
+            let r = 1;
+            for (let i = 2; i <= num; i++) r *= i;
+            return r;
+        }
+
+        // Helper function for Combination C(n,r)
+        function comb(n, r) {
+            if (r > n) return 0;
+            return fact(n) / (fact(n - r) * fact(r));
+        }
+
+        // --- 1. Content for "Learn" Section ---
+        const exampleData = [
+            {
+                title: "1. กฎเบื้องต้นเกี่ยวกับการนับ (การบวกและการคูณ)",
+                desc: "<strong>กฎการบวก:</strong> ถ้าการทำงานสามารถแบ่งเป็นหลายกรณีที่ไม่เกิดร่วมกัน ให้นำจำนวนวิธีของแต่ละกรณีมาบวกกัน<br><strong>กฎการคูณ:</strong> ถ้าการทำงานแบ่งเป็นขั้นตอนต่อเนื่องกัน ให้นำจำนวนวิธีของแต่ละขั้นตอนมาคูณกัน",
+                problem: "<strong>โจทย์:</strong> มีเสื้อต่างกัน 3 ตัว กางเกงต่างกัน 2 ตัว และรองเท้าต่างกัน 2 คู่ จะสามารถแต่งตัวโดยเลือกเสื้อ กางเกง และรองเท้าอย่างละ 1 ชิ้น ได้ทั้งหมดกี่ชุด?",
+                solution: "$$ n(S) = 3 \\times 2 \\times 2 = 12 \\text{ ชุด} $$"
+            },
+            {
+                title: "2. การเรียงสับเปลี่ยนเชิงเส้น (Linear Permutation)",
+                desc: "คือการนำสิ่งของที่แตกต่างกันทั้งหมด $n$ ชิ้น มาจัดเรียงเป็นเส้นตรงจำนวน $r$ ชิ้น โดยลำดับที่จัดเรียงมีความสำคัญ <br>สูตร: $P_{n,r} = \\frac{n!}{(n-r)!}$",
+                problem: "<strong>โจทย์:</strong> มีเก้าอี้ว่างเรียงกัน 5 ตัว ถ้านักเรียน 3 คนต้องการนั่งเก้าอี้เหล่านี้ จะมีวิธีนั่งที่แตกต่างกันทั้งหมดกี่วิธี?",
+                solution: "$$ P_{5,3} = \\frac{5!}{(5-3)!} = \\frac{5!}{2!} = 5 \\times 4 \\times 3 = 60 \\text{ วิธี} $$"
+            },
+            {
+                title: "3. การเรียงสับเปลี่ยนเชิงวงกลม (Circular Permutation)",
+                desc: "คือการนำสิ่งของที่แตกต่างกันทั้งหมด $n$ ชิ้น มาจัดเรียงเป็นวงกลม ซึ่งจะไม่มีหัวแถวหรือหางแถว<br>สูตรจำนวนวิธีจัดเรียงคือ $(n-1)!$",
+                problem: "<strong>โจทย์:</strong> มีคน 6 คน ต้องการนั่งประชุมรอบโต๊ะกลม จะสามารถจัดที่นั่งได้กี่วิธี?",
+                solution: "$$ n(S) = (6-1)! = 5! = 5 \\times 4 \\times 3 \\times 2 \\times 1 = 120 \\text{ วิธี} $$"
+            },
+            {
+                title: "4. การจัดหมู่ (Combination)",
+                desc: "คือการเลือกสิ่งของ $r$ ชิ้น จากสิ่งของที่แตกต่างกัน $n$ ชิ้น <strong>โดยไม่คำนึงถึงลำดับ</strong><br>สูตร: $C_{n,r} = \\binom{n}{r} = \\frac{n!}{(n-r)!r!}$",
+                problem: "<strong>โจทย์:</strong> ในห้องเรียนมีนักเรียน 10 คน ต้องการเลือกตัวแทน 3 คนไปแข่งขัน จะมีวิธีเลือกกี่วิธี?",
+                solution: "$$ C_{10,3} = \\frac{10!}{7!3!} = \\frac{10 \\times 9 \\times 8}{3 \\times 2 \\times 1} = 120 \\text{ วิธี} $$"
+            },
+            {
+                title: "5. ความน่าจะเป็นของเหตุการณ์ (Probability of Events)",
+                desc: "ความน่าจะเป็นของเหตุการณ์ $E$ หาได้จากอัตราส่วนระหว่างจำนวนสมาชิกของเหตุการณ์ $n(E)$ กับจำนวนสมาชิกของปริภูมิตัวอย่าง $n(S)$<br>สูตร: $P(E) = \\frac{n(E)}{n(S)}$",
+                problem: "<strong>โจทย์:</strong> สุ่มหยิบลูกบอล 1 ลูก จากกล่องที่มีลูกบอลสีแดง 3 ลูก และสีน้ำเงิน 2 ลูก ความน่าจะเป็นที่จะได้ลูกบอลสีแดงเป็นเท่าใด?",
+                solution: "$$ P(E) = \\frac{n(E)}{n(S)} = \\frac{3}{3+2} = \\frac{3}{5} = 0.6 $$"
+            }
+        ];
+
+        // --- 2. Content for "Quiz" Section (Randomized Scenarios) ---
+        const scenariosBase = [
+            {
+                // Scenario 1: Multiplication Rule
+                text: "ในตู้เสื้อผ้ามีเสื้อเชิ้ตที่แตกต่างกัน [N] ตัว มีกางเกงที่แตกต่างกัน 4 ตัว และมีรองเท้า 2 คู่ จะสามารถแต่งตัวเป็นชุดที่ต่างกัน (ประกอบด้วย เสื้อ กางเกง และรองเท้าอย่างละ 1) ได้ทั้งหมดกี่ชุด?",
+                unit: "ชุด",
+                ansUnit: "ชุด",
+                min: 3, max: 10,
+                solve: function (n) { return n * 4 * 2; },
+                getFormula: function (n) {
+                    return `$$ n(S) = n_1 \\times n_2 \\times n_3 = ${n} \\times 4 \\times 2 $$`;
+                }
+            },
+            {
+                // Scenario 2: Linear Permutation
+                text: "มีเก้าอี้ว่างอยู่ [N] ตัววางเรียงกันเป็นแถวตรง ถ้านักเรียน 3 คนต้องการเดินเข้าไปนั่งเก้าอี้เหล่านี้ จะมีวิธีนั่งที่แตกต่างกันทั้งหมดกี่วิธี?",
+                unit: "วิธี",
+                ansUnit: "วิธี",
+                min: 4, max: 8,
+                solve: function (n) { return n * (n - 1) * (n - 2); },
+                getFormula: function (n) {
+                    return `$$ P_{${n},3} = \\frac{${n}!}{(${n}-3)!} = ${n} \\times ${n - 1} \\times ${n - 2} $$`;
+                }
+            },
+            {
+                // Scenario 3: Circular Permutation
+                text: "นำของเล่นที่แตกต่างกันทั้งหมด [N] ชิ้น มาจัดเรียงเป็นวงกลมบนพื้น จะสามารถจัดรูปแบบวงกลมที่แตกต่างกันได้ทั้งหมดกี่วิธี?",
+                unit: "วิธี",
+                ansUnit: "วิธี",
+                min: 4, max: 7,
+                solve: function (n) { return fact(n - 1); },
+                getFormula: function (n) {
+                    return `$$ \\text{วิธีจัดเรียงเชิงวงกลม} = (n-1)! = (${n}-1)! = ${n - 1}! $$`;
+                }
+            },
+            {
+                // Scenario 4: Combination (Selection)
+                text: "ในชุมนุมคณิตศาสตร์มีนักเรียนทั้งหมด [N] คน ครูต้องการเลือกตัวแทน 2 คนเพื่อไปร่วมกิจกรรม จะมีวิธีเลือกตัวแทนชุดนี้ได้ทั้งหมดกี่วิธี?",
+                unit: "วิธี",
+                ansUnit: "วิธี",
+                min: 5, max: 15,
+                solve: function (n) { return comb(n, 2); },
+                getFormula: function (n) {
+                    return `$$ C_{${n},2} = \\binom{${n}}{2} = \\frac{${n}!}{(${n}-2)!2!} = \\frac{${n} \\times ${n - 1}}{2} $$`;
+                }
+            },
+            {
+                // Scenario 5: Basic Probability
+                text: "ในตะกร้าใบหนึ่งมีลูกปิงปองสีส้ม [N] ลูก และสีขาว 5 ลูก (ทุกลูกขนาดเท่ากัน) ถ้าหลับตาสุ่มหยิบลูกปิงปอง 1 ลูก ความน่าจะเป็นที่จะได้ลูกปิงปองสีส้มเป็นเท่าใด? (ตอบเป็นทศนิยม)",
+                unit: "(ไม่มีหน่วย)",
+                ansUnit: "",
+                min: 3, max: 15,
+                solve: function (n) { return n / (n + 5); },
+                getFormula: function (n) {
+                    return `$$ P(E) = \\frac{n(E)}{n(S)} = \\frac{${n}}{${n} + 5} = \\frac{${n}}{${n + 5}} $$`;
+                }
+            },
+            {
+                // Scenario 6: Power / Sample Space
+                text: "ทำการทอยลูกเต๋าที่เที่ยงตรง 1 ลูก ติดต่อกัน [N] ครั้ง จำนวนผลลัพธ์ที่เป็นไปได้ทั้งหมดในปริภูมิตัวอย่าง (Sample Space) มีกี่แบบ?",
+                unit: "แบบ",
+                ansUnit: "แบบ",
+                min: 2, max: 5,
+                solve: function (n) { return Math.pow(6, n); },
+                getFormula: function (n) {
+                    return `$$ n(S) = 6 \\times 6 \\dots \\text{(${n} ครั้ง)} = 6^{${n}} $$`;
+                }
+            },
+            {
+                // Scenario 7: Complex Probability (Combination)
+                text: "มีไพ่ในมือเป็นไพ่สีแดงทั้งหมด [N] ใบ และไพ่สีดำ 3 ใบ ถ้าสุ่มหยิบไพ่จากมือนี้ 2 ใบพร้อมกัน ความน่าจะเป็นที่จะได้ไพ่สีแดงทั้ง 2 ใบเป็นเท่าใด? (ตอบเป็นทศนิยม)",
+                unit: "(ไม่มีหน่วย)",
+                ansUnit: "",
+                min: 3, max: 6,
+                solve: function (n) { 
+                    let nE = comb(n, 2);
+                    let nS = comb(n + 3, 2);
+                    return nE / nS; 
+                },
+                getFormula: function (n) {
+                    return `$$ P(E) = \\frac{\\binom{n(\\text{แดง})}{2}}{\\binom{n(\\text{ทั้งหมด})}{2}} = \\frac{\\binom{${n}}{2}}{\\binom{${n+3}}{2}} $$`;
+                }
+            }
+        ];
+
+        // --- Global Quiz Variables ---
+        let currentScenario = null;
+        let currentN = 0;
+        let currentAns = 0;
+
+        // --- Functions ---
+        
+        function renderExamples() {
+            const container = document.getElementById('examples-container');
+            let html = '';
+            exampleData.forEach((ex, index) => {
+                html += `
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow p-5 md:p-6 relative overflow-hidden group">
+                        <div class="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-pink-400 to-purple-500 transform origin-top scale-y-75 group-hover:scale-y-100 transition-transform"></div>
+                        <h3 class="text-xl font-semibold text-slate-800 mb-3">${ex.title}</h3>
+                        <div class="text-slate-600 mb-4 bg-slate-50 p-3 rounded-lg border border-slate-100">${ex.desc}</div>
+                        <div class="bg-pink-50/50 rounded-lg p-4 border border-pink-100">
+                            <p class="text-slate-700 text-sm md:text-base mb-3">${ex.problem}</p>
+                            <div class="text-center bg-white p-3 rounded shadow-sm border border-slate-100 overflow-x-auto mathjax-content">
+                                ${ex.solution}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function switchTab(tabId) {
+            document.getElementById('btn-learn').classList.remove('active');
+            document.getElementById('btn-quiz').classList.remove('active');
+            document.getElementById('tab-learn').classList.add('hidden');
+            document.getElementById('tab-quiz').classList.add('hidden');
+
+            document.getElementById(`btn-${tabId}`).classList.add('active');
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+            if (tabId === 'quiz' && !currentScenario) {
+                generateQuiz();
+            }
+        }
+
+        function generateQuiz() {
+            // Pick a random scenario
+            const randomIndex = Math.floor(Math.random() * scenariosBase.length);
+            const scenarioDef = scenariosBase[randomIndex];
+            
+            // Generate random N
+            currentN = Math.floor(Math.random() * (scenarioDef.max - scenarioDef.min + 1)) + scenarioDef.min;
+            
+            // Store current data
+            currentScenario = { ...scenarioDef };
+            currentScenario.formula = currentScenario.getFormula(currentN);
+            currentAns = currentScenario.solve(currentN);
+
+            // Format question text with highlighted N
+            const highlightedN = `<span class="inline-block bg-pink-100 text-pink-700 px-2 py-0.5 rounded-md font-bold text-xl mx-1 border border-pink-200">${currentN}</span>`;
+            const questionHtml = currentScenario.text.replace('[N]', highlightedN);
+
+            // Update DOM
+            document.getElementById('questionText').innerHTML = questionHtml;
+            document.getElementById('unitLabel').innerText = currentScenario.unit;
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').focus();
+            
+            // Hide result area
+            const resultDiv = document.getElementById('resultDiv');
+            resultDiv.classList.add('hidden');
+            resultDiv.innerHTML = '';
+        }
+
+        function checkAnswer() {
+            const inputVal = document.getElementById('answerInput').value;
+            if (inputVal === '') {
+                alert('กรุณากรอกคำตอบก่อนตรวจ!');
+                return;
+            }
+
+            const userAns = parseFloat(inputVal);
+            // Allow small floating point margin of error (e.g. 0.666 vs 0.67)
+            const isCorrect = Math.abs(userAns - currentAns) < 0.05;
+
+            const resultDiv = document.getElementById('resultDiv');
+            
+            // Build result HTML
+            let icon, colorClass, bgClass, msgTitle;
+            if (isCorrect) {
+                icon = '<i class="fa-solid fa-face-laugh-beam text-4xl text-green-500 mb-2"></i>';
+                colorClass = 'text-green-600';
+                bgClass = 'bg-green-50 border-green-200';
+                msgTitle = 'ถูกต้อง ยอดเยี่ยมมาก!';
+            } else {
+                icon = '<i class="fa-solid fa-face-frown-open text-4xl text-red-500 mb-2"></i>';
+                colorClass = 'text-red-600';
+                bgClass = 'bg-red-50 border-red-200';
+                msgTitle = 'ยังไม่ถูกต้อง ลองดูวิธีคิดนะ';
+            }
+
+            let html = `
+                <div class="${bgClass} border-2 rounded-xl p-6 text-center animate-fade-in-up">
+                    ${icon}
+                    <h3 class="text-xl font-bold ${colorClass} mb-4">${msgTitle}</h3>
+                    <p class="text-slate-600 mb-2 font-medium">วิธีคิด / สูตรคำนวณ:</p>
+                    <div class="text-slate-800 bg-white p-4 rounded-lg border border-slate-200 text-center text-base sm:text-lg my-3 overflow-x-auto shadow-sm mathjax-loading">
+                        ${currentScenario.formula}
+                    </div>
+                    <p class="text-slate-700 text-sm sm:text-base mt-4 bg-white/60 inline-block px-4 py-2 rounded-full">
+                        แทนค่าและคำนวณจะได้คำตอบ = <strong class="text-pink-600 text-xl mx-1">${currentAns.toFixed(currentAns % 1 === 0 ? 0 : 2)}</strong> ${currentScenario.ansUnit}
+                    </p>
+                </div>
+            `;
+
+            resultDiv.innerHTML = html;
+            resultDiv.classList.remove('hidden');
+
+            // Scroll to result smoothly
+            setTimeout(() => {
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+
+            // Trigger MathJax re-render for the new formula
+            typesetMath(resultDiv.querySelector('.mathjax-loading'));
+        }
+
+        function typesetMath(element = null) {
+            if (window.MathJax) {
+                if (element) {
+                    MathJax.typesetPromise([element]).catch((err) => console.log(err.message));
+                } else {
+                    MathJax.typesetPromise().catch((err) => console.log(err.message));
+                }
+            }
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Configure MathJax specifically for responsive output
+            if (window.MathJax) {
+                MathJax.config = {
+                    ...MathJax.config,
+                    tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+                    'HTML-CSS': { linebreaks: { automatic: true, width: 'container' } },
+                    'SVG': { linebreaks: { automatic: true, width: 'container' } }
+                };
+            }
+            
+            // Render learn section
+            renderExamples();
+            
+            // Render MathJax for the whole document initially
+            typesetMath();
+        });
+
+    </script>
+</body>
+
+</html>
